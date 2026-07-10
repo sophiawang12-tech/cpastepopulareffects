@@ -13,7 +13,7 @@ def test_param_float_with_range():
     assert p.min == 0.0
 
 
-def test_param_enum_requires_options():
+def test_param_enum_holds_options():
     p = TemplateParam(
         name="palette", type="enum", default="green-on-black",
         options=["green-on-black", "amber"], description="配色",
