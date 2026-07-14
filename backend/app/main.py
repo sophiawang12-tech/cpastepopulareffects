@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import assets as assets_api
 from app.api import effects as effects_api
@@ -11,6 +12,13 @@ from app.models import Recipe
 from app.services.template_parser import TemplateParser
 
 app = FastAPI(title="LoRA Platform")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.on_event("startup")
