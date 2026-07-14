@@ -7,3 +7,6 @@ node_modules/
 data/
 storage/
 *.sqlite
+
+# 用户测试图与生成产物，不入库
+test/
