@@ -58,7 +58,9 @@ class ApplyJobRunner:
                 session.commit()
                 self._progress_ticker(job, session)
 
-                result_bytes = self._reproducer.reproduce(recipe, image, job.overrides)
+                result_bytes = self._reproducer.reproduce(
+                    recipe, image, job.overrides, job.preserve
+                )
 
                 job.stage = "saving"
                 job.progress = 95

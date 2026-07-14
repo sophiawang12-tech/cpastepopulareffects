@@ -17,7 +17,17 @@ class Reproducer:
         self._editor = editor
 
     def reproduce(
-        self, recipe: Recipe, image: bytes, overrides: dict | None = None
+        self,
+        recipe: Recipe,
+        image: bytes,
+        overrides: dict | None = None,
+        preserve: list[str] | None = None,
     ) -> bytes:
         prompt = fill_prompt(recipe, overrides)
+        if preserve:
+            prompt += (
+                "\nPreserve these aspects of the original image: "
+                + ", ".join(preserve)
+                + "."
+            )
         return self._editor.edit(image, prompt, overrides or {})

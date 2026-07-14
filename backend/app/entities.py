@@ -27,6 +27,7 @@ class ApplyJob(SQLModel, table=True):
     effect_id: str
     input_asset_id: str
     overrides: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    preserve: list = Field(default_factory=list, sa_column=Column(JSON))
     status: str = "queued"       # queued | running | done | error
     progress: int = 0            # 0-100
     stage: str = "queued"

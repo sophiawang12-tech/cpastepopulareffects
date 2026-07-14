@@ -85,6 +85,7 @@ def apply_effect(
     background_tasks: BackgroundTasks,
     input: UploadFile = File(...),
     overrides: str = Form("{}"),
+    preserve: str = Form("[]"),
     session: Session = Depends(get_session),
     assets: AssetService = Depends(get_asset_service),
     effects: EffectRepository = Depends(get_effect_repository),
@@ -98,8 +99,9 @@ def apply_effect(
 
     try:
         overrides_dict = json.loads(overrides) if overrides else {}
+        preserve_list = json.loads(preserve) if preserve else []
     except json.JSONDecodeError:
-        raise HTTPException(status_code=422, detail="overrides must be valid JSON")
+        raise HTTPException(status_code=422, detail="overrides/preserve must be valid JSON")
 
     input_bytes = input.file.read()
     input_asset_id = uuid.uuid4().hex
@@ -112,7 +114,7 @@ def apply_effect(
     job_id = uuid.uuid4().hex
     job = ApplyJob(
         id=job_id, effect_id=effect_id, input_asset_id=input_asset_id,
-        overrides=overrides_dict,
+        overrides=overrides_dict, preserve=preserve_list,
     )
     session.add(job)
     session.commit()

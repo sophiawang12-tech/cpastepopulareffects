@@ -42,3 +42,22 @@ def test_reproducer_passes_overrides_as_params():
     Reproducer(editor).reproduce(_recipe(), b"in", {"a": "y"})
     assert seen["image"] == b"in"
     assert seen["params"] == {"a": "y"}
+
+
+def test_reproduce_appends_preserve_instruction():
+    seen = {}
+
+    def edit(img, prompt, params):
+        seen["prompt"] = prompt
+        return b"out"
+
+    editor = ImageEditClient(edit_fn=edit)
+    Reproducer(editor).reproduce(_recipe(), b"in", {"a": "x"}, preserve=["面部结构"])
+    assert "面部结构" in seen["prompt"] and "preserve" in seen["prompt"].lower()
+
+
+def test_reproduce_without_preserve_has_no_preserve_line():
+    seen = {}
+    editor = ImageEditClient(edit_fn=lambda i, p, pa: seen.setdefault("p", p) or b"o")
+    Reproducer(editor).reproduce(_recipe(), b"in", {"a": "x"})
+    assert "preserve" not in seen["p"].lower()

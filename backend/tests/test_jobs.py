@@ -15,7 +15,7 @@ class _FakeReproducer:
         self._result = result
         self._raise_error = raise_error
 
-    def reproduce(self, recipe, image, overrides=None):
+    def reproduce(self, recipe, image, overrides=None, preserve=None):
         if self._raise_error is not None:
             raise self._raise_error
         return self._result
