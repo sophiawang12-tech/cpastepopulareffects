@@ -1,0 +1,50 @@
+import type { Job, Recipe } from "./types";
+
+const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+
+async function asJson<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      detail = body.detail ?? detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(`${res.status} · ${detail}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function parseEffect(files: File[]): Promise<Recipe> {
+  const fd = new FormData();
+  files.forEach((f) => fd.append("references", f));
+  const res = await fetch(`${BASE}/effects/parse`, { method: "POST", body: fd });
+  return asJson<Recipe>(res);
+}
+
+export async function getEffect(id: string): Promise<Recipe> {
+  return asJson<Recipe>(await fetch(`${BASE}/effects/${id}`));
+}
+
+export async function applyEffect(
+  id: string,
+  input: File,
+  overrides: Record<string, unknown>,
+  preserve: string[],
+): Promise<{ job_id: string }> {
+  const fd = new FormData();
+  fd.append("input", input);
+  fd.append("overrides", JSON.stringify(overrides));
+  fd.append("preserve", JSON.stringify(preserve));
+  const res = await fetch(`${BASE}/effects/${id}/apply`, { method: "POST", body: fd });
+  return asJson<{ job_id: string }>(res);
+}
+
+export async function getJob(id: string): Promise<Job> {
+  return asJson<Job>(await fetch(`${BASE}/jobs/${id}`));
+}
+
+export function assetUrl(id: string): string {
+  return `${BASE}/assets/${id}`;
+}
