@@ -2,10 +2,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-ParamType = Literal["float", "int", "enum", "bool"]
+ParamType = Literal["float", "int", "enum", "bool", "str"]
 
 
-class TemplateParam(BaseModel):
+class RecipeParam(BaseModel):
     name: str
     type: ParamType
     default: Any
@@ -15,9 +15,13 @@ class TemplateParam(BaseModel):
     options: list[str] | None = None
 
 
-class Template(BaseModel):
+class Recipe(BaseModel):
     style_id: str
     version: int
-    prompt_text: str
-    params: list[TemplateParam] = []
+    name: str = ""
+    type: str = ""
+    description: str = ""
+    key_attributes: list[str] = []
+    prompt_text: str = ""
+    params: list[RecipeParam] = []
     preserve: list[str] = []

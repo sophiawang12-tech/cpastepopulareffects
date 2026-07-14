@@ -1,5 +1,5 @@
 from app.clients.vlm_client import VLMClient, extract_json
-from app.models import Template
+from app.models import Recipe
 
 UNDERSTAND_PROMPT = (
     "You are given reference images that all share ONE visual style/effect "
@@ -33,7 +33,7 @@ class TemplateParser:
         self._understander = understander
         self._distiller = distiller
 
-    def parse(self, style_id: str, reference_images: list[bytes]) -> Template:
+    def parse(self, style_id: str, reference_images: list[bytes]) -> Recipe:
         if not reference_images:
             raise ValueError("reference_images must not be empty")
 
@@ -41,9 +41,13 @@ class TemplateParser:
         raw = self._distiller.complete(DISTILL_PROMPT + analysis, [])
         data = extract_json(raw)
 
-        return Template(
+        return Recipe(
             style_id=style_id,
             version=1,
+            name=data.get("name", ""),
+            type=data.get("type", ""),
+            description=data.get("description", ""),
+            key_attributes=data.get("key_attributes", []),
             prompt_text=data.get("prompt_text", ""),
             params=data.get("params", []),
             preserve=data.get("preserve", []),

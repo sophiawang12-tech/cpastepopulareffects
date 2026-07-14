@@ -4,7 +4,7 @@
 
     uv run python scripts/smoke_parse.py 参考图1.png 参考图2.jpg
 
-会打印 Gemini 反解出的结构化 Template（JSON）。这是验证 M1 真通了的方式。
+会打印 Gemini 反解出的结构化 Recipe（JSON）。这是验证 M1 真通了的方式。
 """
 
 import sys

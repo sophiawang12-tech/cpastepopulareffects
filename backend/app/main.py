@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI, File, UploadFile
 from app.clients.gemini_transport import make_gemini_transport
 from app.clients.vlm_client import VLMClient
 from app.config import Settings
-from app.models import Template
+from app.models import Recipe
 from app.services.template_parser import TemplateParser
 
 app = FastAPI(title="LoRA Platform")
@@ -33,11 +33,11 @@ def get_template_parser() -> TemplateParser:
     return TemplateParser(understander=understander, distiller=distiller)
 
 
-@app.post("/styles/{style_id}/parse", response_model=Template)
+@app.post("/styles/{style_id}/parse", response_model=Recipe)
 def parse_style(
     style_id: str,
     references: list[UploadFile] = File(...),
     parser: TemplateParser = Depends(get_template_parser),
-) -> Template:
+) -> Recipe:
     images = [f.file.read() for f in references]
     return parser.parse(style_id=style_id, reference_images=images)

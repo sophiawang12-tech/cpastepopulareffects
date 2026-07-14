@@ -3,7 +3,7 @@ import json
 import pytest
 
 from app.clients.vlm_client import VLMClient
-from app.models import Template
+from app.models import Recipe
 from app.services.template_parser import TemplateParser
 
 
@@ -40,7 +40,7 @@ def test_parse_runs_two_stages_and_builds_template():
 
     tmpl = parser.parse(style_id="ascii", reference_images=[b"a", b"b"])
 
-    assert isinstance(tmpl, Template)
+    assert isinstance(tmpl, Recipe)
     assert tmpl.style_id == "ascii"
     assert tmpl.version == 1
     assert tmpl.params[0].name == "char_density"

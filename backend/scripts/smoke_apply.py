@@ -16,7 +16,7 @@ import sys
 from app.clients.gemini_image_transport import make_gemini_image_transport
 from app.clients.imageedit_client import ImageEditClient
 from app.config import Settings
-from app.models import Template
+from app.models import Recipe
 from app.services.reproducer import Reproducer, fill_prompt
 
 
@@ -39,7 +39,7 @@ def main(argv: list[str]) -> None:
         print("GEMINI_API_KEY 未设置：请在 backend/.env 里填 GEMINI_API_KEY=...")
         raise SystemExit(1)
 
-    template = Template(**json.loads(open(template_path, "rb").read()))
+    template = Recipe(**json.loads(open(template_path, "rb").read()))
     image = open(input_path, "rb").read()
 
     editor = ImageEditClient(
