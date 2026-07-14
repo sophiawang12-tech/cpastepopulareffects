@@ -1,18 +1,33 @@
+from functools import lru_cache
+
 from fastapi import Depends, FastAPI, File, UploadFile
 
+from app.clients.gemini_transport import make_gemini_transport
 from app.clients.vlm_client import VLMClient
+from app.config import Settings
 from app.models import Template
 from app.services.template_parser import TemplateParser
 
 app = FastAPI(title="LoRA Platform")
 
 
+@lru_cache
 def get_vlm_client() -> VLMClient:
-    # 真实 Claude transport 在 M2/M3 接线；此处占位，测试通过 override 注入 fake。
-    def _not_configured(prompt: str, images: list[bytes]) -> str:
-        raise RuntimeError("VLM transport not configured yet (wired in M2/M3)")
+    """构造由真实 Gemini transport 驱动的 VLMClient。
 
-    return VLMClient(complete_fn=_not_configured)
+    缓存以复用底层 genai client。测试通过 app.dependency_overrides 注入 fake，
+    不会走到这里，因此单测无需 API key、不触网。
+    """
+    settings = Settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=... "
+            "(可选 GEMINI_MODEL 覆盖模型名)。"
+        )
+    transport = make_gemini_transport(
+        api_key=settings.gemini_api_key, model=settings.gemini_model
+    )
+    return VLMClient(complete_fn=transport)
 
 
 @app.post("/styles/{style_id}/parse", response_model=Template)
