@@ -26,12 +26,18 @@ def main(paths: list[str]) -> None:
         raise SystemExit(1)
 
     images = [open(p, "rb").read() for p in paths]
-    transport = make_gemini_transport(
-        api_key=settings.gemini_api_key, model=settings.gemini_model
+    understander = VLMClient(
+        make_gemini_transport(settings.gemini_api_key, settings.vision_model)
     )
-    parser = TemplateParser(vlm=VLMClient(complete_fn=transport))
+    distiller = VLMClient(
+        make_gemini_transport(settings.gemini_api_key, settings.distiller_model)
+    )
+    parser = TemplateParser(understander=understander, distiller=distiller)
 
-    print(f"用模型 {settings.gemini_model} 反解 {len(images)} 张参考图 ...\n")
+    print(
+        f"两段式反解 {len(images)} 张参考图："
+        f"看图={settings.vision_model} → 蒸馏={settings.distiller_model} ...\n"
+    )
     template = parser.parse(style_id="smoke", reference_images=images)
     print(template.model_dump_json(indent=2, exclude_none=True))
 

@@ -19,11 +19,15 @@ def test_settings_defaults(monkeypatch, tmp_path):
     assert s.database_url == "sqlite:///./data/app.db"
 
 
-def test_settings_gemini_defaults(monkeypatch):
+def test_settings_model_defaults(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("VISION_MODEL", raising=False)
+    monkeypatch.delenv("DISTILLER_MODEL", raising=False)
+    monkeypatch.delenv("IMAGE_GEN_MODEL", raising=False)
     s = Settings(_env_file=None)
     assert s.gemini_api_key is None
-    assert s.gemini_model == "gemini-2.5-pro"
     assert s.anthropic_api_key is None  # keys are now optional
+    assert s.vision_model == "gemini-3.5-flash"
+    assert s.distiller_model == "gemini-3.5-flash"
+    assert s.image_gen_model == "gemini-3-pro-image-preview"
 

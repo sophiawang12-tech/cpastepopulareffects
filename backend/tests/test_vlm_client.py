@@ -1,5 +1,3 @@
-import json
-
 import pytest
 
 from app.clients.vlm_client import VLMClient, extract_json
@@ -19,20 +17,28 @@ def test_extract_json_raises_on_none():
         extract_json("no json here")
 
 
-def test_parse_template_calls_transport_with_images():
+def test_complete_passes_prompt_and_images_to_transport():
     captured = {}
 
     def fake_complete(prompt, images):
         captured["prompt"] = prompt
         captured["n_images"] = len(images)
-        return json.dumps({
-            "prompt_text": "green ascii on black",
-            "params": [], "preserve": ["pose"],
-        })
+        return "some text"
 
     client = VLMClient(complete_fn=fake_complete)
-    result = client.parse_template([b"img1", b"img2"])
+    out = client.complete("describe this", [b"img1", b"img2"])
 
+    assert out == "some text"
+    assert captured["prompt"] == "describe this"
     assert captured["n_images"] == 2
-    assert result["preserve"] == ["pose"]
-    assert "prompt_text" in result
+
+
+def test_complete_defaults_images_to_empty_list():
+    seen = {}
+
+    def fake_complete(prompt, images):
+        seen["images"] = images
+        return "x"
+
+    VLMClient(complete_fn=fake_complete).complete("text only")
+    assert seen["images"] == []

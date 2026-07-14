@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.clients.vlm_client import VLMClient
-from app.main import app, get_vlm_client
+from app.main import app, get_template_parser
+from app.services.template_parser import TemplateParser
 
 
 @pytest.fixture
@@ -20,7 +21,9 @@ def fake_vlm_payload():
 
 @pytest.fixture
 def client(fake_vlm_payload):
-    fake = VLMClient(complete_fn=lambda prompt, images: json.dumps(fake_vlm_payload))
-    app.dependency_overrides[get_vlm_client] = lambda: fake
+    understander = VLMClient(complete_fn=lambda prompt, images: "analysis: green ascii on black")
+    distiller = VLMClient(complete_fn=lambda prompt, images: json.dumps(fake_vlm_payload))
+    parser = TemplateParser(understander=understander, distiller=distiller)
+    app.dependency_overrides[get_template_parser] = lambda: parser
     yield TestClient(app)
     app.dependency_overrides.clear()

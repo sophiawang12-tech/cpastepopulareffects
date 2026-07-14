@@ -11,8 +11,11 @@ class Settings(BaseSettings):
     fal_key: str | None = None
     gemini_api_key: str | None = None
 
-    # VLM 模型名，可用 GEMINI_MODEL 环境变量覆盖成你账号里能调的 Pro 型号。
-    gemini_model: str = "gemini-2.5-pro"
+    # 反解两段式：第一阶段看图理解，第二阶段蒸馏成结构化 recipe。
+    # 均可用环境变量覆盖成你账号里能调的型号。
+    vision_model: str = "gemini-3.5-flash"          # 阶段一：看图理解
+    distiller_model: str = "gemini-3.5-flash"       # 阶段二：蒸馏 recipe（未来可指向 Claude）
+    image_gen_model: str = "gemini-3-pro-image-preview"  # M2 复刻用
 
     storage_dir: Path = Path("data/storage")
     database_url: str = "sqlite:///./data/app.db"
