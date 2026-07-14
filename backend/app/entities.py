@@ -1,0 +1,34 @@
+from sqlalchemy import Column, JSON
+from sqlmodel import SQLModel, Field
+
+
+class Effect(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    style_id: str = ""
+    version: int = 1
+    name: str = ""
+    type: str = ""
+    description: str = ""
+    key_attributes: list = Field(default_factory=list, sa_column=Column(JSON))
+    prompt_text: str = ""
+    params: list = Field(default_factory=list, sa_column=Column(JSON))
+    preserve: list = Field(default_factory=list, sa_column=Column(JSON))
+
+
+class Asset(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    path: str
+    kind: str  # reference | input | result
+    content_type: str = "image/png"
+
+
+class ApplyJob(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    effect_id: str
+    input_asset_id: str
+    overrides: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    status: str = "queued"       # queued | running | done | error
+    progress: int = 0            # 0-100
+    stage: str = "queued"
+    result_asset_id: str | None = None
+    error: str | None = None
