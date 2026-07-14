@@ -70,3 +70,16 @@ def test_parse_rejects_empty_reference_images():
     )
     with pytest.raises(ValueError):
         parser.parse(style_id="ascii", reference_images=[])
+
+
+def test_parse_fills_descriptive_fields():
+    understand = VLMClient(lambda p, i: "analysis text")
+    distill = VLMClient(lambda p, i: json.dumps({
+        "name": "像素拉伸", "type": "slit-scan",
+        "description": "主体拖尾抹成水平色带",
+        "key_attributes": ["水平拉伸", "保主体"],
+        "prompt_text": "stretch {dir}",
+        "params": [], "preserve": ["主体"]}))
+    r = TemplateParser(understander=understand, distiller=distill).parse("px", [b"a"])
+    assert r.name == "像素拉伸" and r.type == "slit-scan"
+    assert r.key_attributes == ["水平拉伸", "保主体"]

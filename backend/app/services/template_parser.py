@@ -12,13 +12,18 @@ UNDERSTAND_PROMPT = (
 )
 
 DISTILL_PROMPT = (
-    "Turn the following style analysis into a reusable template. Respond with "
-    "ONLY a JSON object of the exact shape: "
-    '{"prompt_text": str, "params": [{"name","type","default","description",'
+    "Turn the following style analysis into a reusable recipe (配方). Respond "
+    "with ONLY a JSON object of the exact shape: "
+    '{"name": str, "type": str, "description": str, "key_attributes": [str], '
+    '"prompt_text": str, "params": [{"name","type","default","description",'
     '"min?","max?","options?"}], "preserve": [str]}. '
-    "type is one of float|int|enum|bool. prompt_text is a ready-to-use edit "
-    "instruction. params are the user-adjustable knobs. preserve lists subject "
-    "semantics that must survive the edit.\n\n=== STYLE ANALYSIS ===\n"
+    "name/description should be in Chinese and user-facing (e.g. name=\"像素拉伸\", "
+    "description=\"把主体拖尾拉成水平色带\"). type is a short style category label "
+    "(e.g. \"slit-scan\"). key_attributes are a few short Chinese phrases "
+    "summarizing the style's most recognizable traits. Params' type is one of "
+    "float|int|enum|bool|str. prompt_text is a ready-to-use edit instruction. "
+    "params are the user-adjustable knobs. preserve lists subject semantics "
+    "that must survive the edit.\n\n=== STYLE ANALYSIS ===\n"
 )
 
 
