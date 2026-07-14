@@ -18,6 +18,17 @@ def test_fill_prompt_defaults_and_overrides():
     assert fill_prompt(_recipe(), {"a": "y"}) == "do y and 0.5"
 
 
+def test_fill_prompt_survives_unmatched_placeholder():
+    # 模型产出的占位符不在参数里时，原样保留、不崩。
+    r = Recipe(style_id="s", version=1, prompt_text="keep {ghost} literal", params=[])
+    assert fill_prompt(r) == "keep {ghost} literal"
+
+
+def test_fill_prompt_ignores_bracket_style_placeholders():
+    r = Recipe(style_id="s", version=1, prompt_text="use [subject] as-is", params=[])
+    assert fill_prompt(r) == "use [subject] as-is"
+
+
 def test_reproducer_passes_filled_prompt_to_editor():
     seen = {}
 

@@ -17,13 +17,24 @@ DISTILL_PROMPT = (
     '{"name": str, "type": str, "description": str, "key_attributes": [str], '
     '"prompt_text": str, "params": [{"name","type","default","description",'
     '"min?","max?","options?"}], "preserve": [str]}. '
-    "name/description should be in Chinese and user-facing (e.g. name=\"像素拉伸\", "
-    "description=\"把主体拖尾拉成水平色带\"). type is a short style category label "
-    "(e.g. \"slit-scan\"). key_attributes are a few short Chinese phrases "
-    "summarizing the style's most recognizable traits. Params' type is one of "
-    "float|int|enum|bool|str. prompt_text is a ready-to-use edit instruction. "
-    "params are the user-adjustable knobs. preserve lists subject semantics "
-    "that must survive the edit.\n\n=== STYLE ANALYSIS ===\n"
+    "name/description/key_attributes should be in Chinese and user-facing "
+    '(e.g. name="像素拉伸", description="把主体拖尾拉成水平色带"). type is a short '
+    'style category label (e.g. "slit-scan"). Params\' type is one of '
+    "float|int|enum|bool|str.\n"
+    "CRITICAL placeholder contract — get this exactly right:\n"
+    '  • Each param\'s "name" MUST be a short ASCII snake_case identifier '
+    '(e.g. "stretch_path", "band_density") — NEVER Chinese, NEVER spaces.\n'
+    "  • Put the human-readable Chinese label in that param's \"description\".\n"
+    "  • prompt_text MUST reference every param with a curly-brace placeholder "
+    'written EXACTLY as {name}. Use {stretch_path}, NOT [stretch_path] or '
+    "(stretch_path). Every {placeholder} in prompt_text must correspond to a "
+    "param whose name equals it, and every param must appear as {name} in "
+    "prompt_text.\n"
+    'Example: params include {"name":"stretch_path","type":"enum","default":'
+    '"horizontal","description":"拉伸方向","options":["horizontal","vertical"]} '
+    'and prompt_text = "Stretch the subject along a {stretch_path} path...".\n'
+    "preserve lists subject semantics that must survive the edit."
+    "\n\n=== STYLE ANALYSIS ===\n"
 )
 
 
