@@ -1,36 +1,29 @@
-from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, UploadFile
 
-from app.clients.gemini_transport import make_gemini_transport
-from app.clients.vlm_client import VLMClient
-from app.config import Settings
+from app.api import assets as assets_api
+from app.api import effects as effects_api
+from app.api import jobs as jobs_api
+from app.api.deps import get_settings, get_template_parser
+from app.db import create_db_and_tables, init_engine
 from app.models import Recipe
 from app.services.template_parser import TemplateParser
 
 app = FastAPI(title="LoRA Platform")
 
 
-@lru_cache
-def get_template_parser() -> TemplateParser:
-    """构造两段式反解器：understander(看图) + distiller(蒸馏)，均走真实 Gemini。
+@app.on_event("startup")
+def on_startup() -> None:
+    settings = get_settings()
+    Path("data").mkdir(parents=True, exist_ok=True)
+    init_engine(settings.database_url)
+    create_db_and_tables()
 
-    缓存以复用底层 genai client。测试通过 app.dependency_overrides 注入 fake，
-    不会走到这里，因此单测无需 API key、不触网。
-    """
-    settings = Settings()
-    if not settings.gemini_api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=... "
-            "(可选 VISION_MODEL / DISTILLER_MODEL 覆盖模型名)。"
-        )
-    understander = VLMClient(
-        make_gemini_transport(settings.gemini_api_key, settings.vision_model)
-    )
-    distiller = VLMClient(
-        make_gemini_transport(settings.gemini_api_key, settings.distiller_model)
-    )
-    return TemplateParser(understander=understander, distiller=distiller)
+
+app.include_router(effects_api.router)
+app.include_router(jobs_api.router)
+app.include_router(assets_api.router)
 
 
 @app.post("/styles/{style_id}/parse", response_model=Recipe)
