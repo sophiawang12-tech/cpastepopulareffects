@@ -1,0 +1,44 @@
+from app.clients.imageedit_client import ImageEditClient
+from app.models import Recipe, RecipeParam
+from app.services.reproducer import Reproducer, fill_prompt
+
+
+def _recipe():
+    return Recipe(
+        style_id="s", version=1, prompt_text="do {a} and {b}",
+        params=[
+            RecipeParam(name="a", type="enum", default="x", options=["x", "y"], description=""),
+            RecipeParam(name="b", type="float", default=0.5, min=0, max=1, description=""),
+        ],
+    )
+
+
+def test_fill_prompt_defaults_and_overrides():
+    assert fill_prompt(_recipe()) == "do x and 0.5"
+    assert fill_prompt(_recipe(), {"a": "y"}) == "do y and 0.5"
+
+
+def test_reproducer_passes_filled_prompt_to_editor():
+    seen = {}
+
+    def edit(img, prompt, params):
+        seen["prompt"] = prompt
+        return b"out"
+
+    editor = ImageEditClient(edit_fn=edit)
+    out = Reproducer(editor).reproduce(_recipe(), b"in", {"a": "y"})
+    assert out == b"out" and seen["prompt"] == "do y and 0.5"
+
+
+def test_reproducer_passes_overrides_as_params():
+    seen = {}
+
+    def edit(img, prompt, params):
+        seen["image"] = img
+        seen["params"] = params
+        return b"out"
+
+    editor = ImageEditClient(edit_fn=edit)
+    Reproducer(editor).reproduce(_recipe(), b"in", {"a": "y"})
+    assert seen["image"] == b"in"
+    assert seen["params"] == {"a": "y"}
