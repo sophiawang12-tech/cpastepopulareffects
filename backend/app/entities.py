@@ -33,3 +33,14 @@ class ApplyJob(SQLModel, table=True):
     stage: str = "queued"
     result_asset_id: str | None = None
     error: str | None = None
+    # 功能5：二次编辑版本链
+    parent_job_id: str | None = None
+    instruction: str | None = None
+
+
+class Score(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    job_id: str
+    total: int = 0  # 0-100
+    dimensions: list = Field(default_factory=list, sa_column=Column(JSON))
+    comment: str = ""

@@ -23,6 +23,18 @@ export interface Recipe {
   preserve: string[];
 }
 
+export interface ScoreDimension {
+  name: string;
+  score: number;
+  comment: string;
+}
+
+export interface Score {
+  total: number;
+  dimensions: ScoreDimension[];
+  comment: string;
+}
+
 export type JobStatus = "queued" | "running" | "done" | "error";
 
 export interface Job {

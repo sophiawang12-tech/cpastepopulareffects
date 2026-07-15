@@ -1,4 +1,4 @@
-import type { Job, Recipe } from "./types";
+import type { Job, Recipe, Score } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -43,6 +43,11 @@ export async function applyEffect(
 
 export async function getJob(id: string): Promise<Job> {
   return asJson<Job>(await fetch(`${BASE}/jobs/${id}`));
+}
+
+export async function scoreJob(jobId: string): Promise<Score> {
+  const res = await fetch(`${BASE}/jobs/${jobId}/score`, { method: "POST" });
+  return asJson<Score>(res);
 }
 
 export function assetUrl(id: string): string {

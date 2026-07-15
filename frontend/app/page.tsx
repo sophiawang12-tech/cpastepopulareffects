@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { RecipeCard } from "@/components/RecipeCard";
 import { ReferenceUploader } from "@/components/ReferenceUploader";
 import { ResultCompare } from "@/components/ResultCompare";
+import { ScoreCard } from "@/components/ScoreCard";
 import { useJobPolling } from "@/lib/useJobPolling";
 import type { Recipe } from "@/lib/types";
 
@@ -122,8 +123,9 @@ export default function Home() {
           )}
 
           {done && (
-            <div className="mt-8">
+            <div className="mt-8 space-y-6">
               <ResultCompare inputUrl={inputUrl!} resultAssetId={job!.result_asset_id!} />
+              <ScoreCard jobId={jobId!} />
             </div>
           )}
         </section>

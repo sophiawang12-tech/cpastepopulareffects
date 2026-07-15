@@ -18,6 +18,7 @@ from app.db import get_session
 from app.services.assets import AssetService
 from app.services.effects import EffectRepository
 from app.services.reproducer import Reproducer
+from app.services.scorer import Scorer
 from app.services.template_parser import TemplateParser
 from app.storage import LocalStorage
 
@@ -62,6 +63,16 @@ def get_reproducer() -> Reproducer:
         make_gemini_image_transport(settings.gemini_api_key, settings.image_gen_model)
     )
     return Reproducer(editor=editor)
+
+
+@lru_cache
+def get_scorer() -> Scorer:
+    """VLM 视觉评分器（走 vision_model）。测试通过 dependency_overrides 注入 fake。"""
+    settings = get_settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=...")
+    vlm = VLMClient(make_gemini_transport(settings.gemini_api_key, settings.vision_model))
+    return Scorer(vlm)
 
 
 @lru_cache
