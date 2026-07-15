@@ -9,6 +9,9 @@ import { RecipeCard } from "@/components/RecipeCard";
 import { ReferenceUploader } from "@/components/ReferenceUploader";
 import { ResultCompare } from "@/components/ResultCompare";
 import { ScoreCard } from "@/components/ScoreCard";
+import { SecondEditPanel } from "@/components/SecondEditPanel";
+import { VersionTimeline } from "@/components/VersionTimeline";
+import { assetUrl, editJob } from "@/lib/api";
 import { useJobPolling } from "@/lib/useJobPolling";
 import type { Recipe } from "@/lib/types";
 
@@ -30,6 +33,7 @@ export default function Home() {
   const [preserveOn, setPreserveOn] = useState<Set<string>>(new Set());
   const [jobId, setJobId] = useState<string | null>(null);
   const [inputUrl, setInputUrl] = useState<string | null>(null);
+  const [rootInputUrl, setRootInputUrl] = useState<string | null>(null);
 
   const job = useJobPolling(jobId);
 
@@ -40,7 +44,23 @@ export default function Home() {
     setPreserveOn(new Set(r.preserve));
     setJobId(null);
     setInputUrl(null);
+    setRootInputUrl(null);
     setRecipe(r);
+  };
+
+  // 二次编辑：以当前结果为输入，按指令生成新版本
+  const startEdit = async (instruction: string) => {
+    if (!jobId || !job?.result_asset_id) return;
+    const before = assetUrl(job.result_asset_id);
+    const { job_id } = await editJob(jobId, instruction);
+    setInputUrl(before);
+    setJobId(job_id);
+  };
+
+  // 时间线上点选历史版本查看
+  const pickVersion = (pickedJobId: string, beforeUrl: string | null) => {
+    setInputUrl(beforeUrl ?? rootInputUrl);
+    setJobId(pickedJobId);
   };
 
   const togglePreserve = (item: string) =>
@@ -112,6 +132,7 @@ export default function Home() {
             preserve={Array.from(preserveOn)}
             onJob={(id, url) => {
               setInputUrl(url);
+              setRootInputUrl(url);
               setJobId(id);
             }}
           />
@@ -126,6 +147,14 @@ export default function Home() {
             <div className="mt-8 space-y-6">
               <ResultCompare inputUrl={inputUrl!} resultAssetId={job!.result_asset_id!} />
               <ScoreCard jobId={jobId!} />
+              <SecondEditPanel onEdit={startEdit} />
+              <VersionTimeline
+                jobId={jobId!}
+                activeJobId={jobId!}
+                refreshKey={job!.result_asset_id!}
+                rootInputUrl={rootInputUrl}
+                onPick={pickVersion}
+              />
             </div>
           )}
         </section>

@@ -72,3 +72,12 @@ def test_reproduce_without_preserve_has_no_preserve_line():
     editor = ImageEditClient(edit_fn=lambda i, p, pa: seen.setdefault("p", p) or b"o")
     Reproducer(editor).reproduce(_recipe(), b"in", {"a": "x"})
     assert "preserve" not in seen["p"].lower()
+
+
+def test_reproduce_uses_instruction_as_prompt_when_given():
+    seen = {}
+    editor = ImageEditClient(edit_fn=lambda i, p, pa: seen.setdefault("p", p) or b"o")
+    Reproducer(editor).reproduce(_recipe(), b"in", instruction="再强调字符盖住褶皱")
+    # instruction 直接作为 prompt，绕过配方 prompt_text
+    assert seen["p"].startswith("再强调字符盖住褶皱")
+    assert "do x" not in seen["p"]

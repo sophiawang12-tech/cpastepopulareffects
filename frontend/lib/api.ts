@@ -1,4 +1,4 @@
-import type { Job, Recipe, Score } from "./types";
+import type { Job, Recipe, Score, Version } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -48,6 +48,19 @@ export async function getJob(id: string): Promise<Job> {
 export async function scoreJob(jobId: string): Promise<Score> {
   const res = await fetch(`${BASE}/jobs/${jobId}/score`, { method: "POST" });
   return asJson<Score>(res);
+}
+
+export async function editJob(jobId: string, instruction: string): Promise<{ job_id: string }> {
+  const fd = new FormData();
+  fd.append("instruction", instruction);
+  const res = await fetch(`${BASE}/jobs/${jobId}/edit`, { method: "POST", body: fd });
+  return asJson<{ job_id: string }>(res);
+}
+
+export async function getLineage(jobId: string): Promise<Version[]> {
+  const res = await fetch(`${BASE}/jobs/${jobId}/lineage`);
+  const body = await asJson<{ versions: Version[] }>(res);
+  return body.versions;
 }
 
 export function assetUrl(id: string): string {

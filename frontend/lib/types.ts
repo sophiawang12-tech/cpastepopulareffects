@@ -35,6 +35,14 @@ export interface Score {
   comment: string;
 }
 
+export interface Version {
+  job_id: string;
+  instruction: string | null;
+  status: string;
+  result_asset_id: string | null;
+  parent_job_id: string | null;
+}
+
 export type JobStatus = "queued" | "running" | "done" | "error";
 
 export interface Job {

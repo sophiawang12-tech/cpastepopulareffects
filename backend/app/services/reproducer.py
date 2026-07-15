@@ -33,8 +33,11 @@ class Reproducer:
         image: bytes,
         overrides: dict | None = None,
         preserve: list[str] | None = None,
+        instruction: str | None = None,
     ) -> bytes:
-        prompt = fill_prompt(recipe, overrides)
+        # 二次编辑：instruction 直接作为编辑指令（在上一版结果图上自由微调）；
+        # 否则走配方 prompt_text 的参数填充。
+        prompt = instruction if instruction else fill_prompt(recipe, overrides)
         if preserve:
             prompt += (
                 "\nPreserve these aspects of the original image: "

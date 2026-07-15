@@ -12,6 +12,7 @@ from typing import Callable
 
 from sqlmodel import Session
 
+from app.db import get_engine
 from app.entities import ApplyJob
 
 ProgressTicker = Callable[[ApplyJob, Session], None]
@@ -59,7 +60,7 @@ class ApplyJobRunner:
                 self._progress_ticker(job, session)
 
                 result_bytes = self._reproducer.reproduce(
-                    recipe, image, job.overrides, job.preserve
+                    recipe, image, job.overrides, job.preserve, job.instruction
                 )
 
                 job.stage = "saving"
@@ -84,3 +85,22 @@ class ApplyJobRunner:
                 job.error = str(exc)
                 session.add(job)
                 session.commit()
+
+
+def build_and_run(job_id: str, storage, reproducer) -> None:
+    """后台任务入口：为 job 单独开 DB 连接，装配 runner 并执行。
+
+    apply 与二次编辑 edit 共用。放在此处避免各 API 端点重复装配逻辑。
+    """
+    # 延迟导入，避免与 api 层的循环依赖。
+    from app.services.assets import AssetService
+    from app.services.effects import EffectRepository
+
+    with Session(get_engine()) as session:
+        runner = ApplyJobRunner(
+            session_factory=lambda: Session(get_engine()),
+            effects=EffectRepository(session),
+            assets=AssetService(storage, session),
+            reproducer=reproducer,
+        )
+        runner.run(job_id)
