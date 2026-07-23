@@ -43,6 +43,27 @@ export interface Version {
   parent_job_id: string | null;
 }
 
+export interface ProposedRecipe {
+  name: string;
+  type: string;
+  description: string;
+  key_attributes: string[];
+  prompt_text: string;
+  params: RecipeParam[];
+  preserve: string[];
+}
+
+export interface EffectVersion {
+  version: number;
+  name: string;
+  type: string;
+  description: string;
+  prompt_text: string;
+  params: RecipeParam[];
+  preserve: string[];
+  is_current: boolean;
+}
+
 export type JobStatus = "queued" | "running" | "done" | "error";
 
 export interface Job {

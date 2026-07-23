@@ -17,6 +17,7 @@ from app.config import Settings
 from app.db import get_session
 from app.services.assets import AssetService
 from app.services.effects import EffectRepository
+from app.services.optimizer import Optimizer
 from app.services.reproducer import Reproducer
 from app.services.scorer import Scorer
 from app.services.template_parser import TemplateParser
@@ -73,6 +74,16 @@ def get_scorer() -> Scorer:
         raise RuntimeError("GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=...")
     vlm = VLMClient(make_gemini_transport(settings.gemini_api_key, settings.vision_model))
     return Scorer(vlm)
+
+
+@lru_cache
+def get_optimizer() -> Optimizer:
+    """配方优化器（文本 LLM，走 distiller_model）。测试通过 override 注入 fake。"""
+    settings = get_settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=...")
+    vlm = VLMClient(make_gemini_transport(settings.gemini_api_key, settings.distiller_model))
+    return Optimizer(vlm)
 
 
 @lru_cache

@@ -44,3 +44,18 @@ class Score(SQLModel, table=True):
     total: int = 0  # 0-100
     dimensions: list = Field(default_factory=list, sa_column=Column(JSON))
     comment: str = ""
+
+
+class EffectVersion(SQLModel, table=True):
+    """配方版本的不可变快照。Effect 表是「当前指针」，此表是历史。"""
+
+    id: str = Field(primary_key=True)
+    effect_id: str
+    version: int
+    name: str = ""
+    type: str = ""
+    description: str = ""
+    key_attributes: list = Field(default_factory=list, sa_column=Column(JSON))
+    prompt_text: str = ""
+    params: list = Field(default_factory=list, sa_column=Column(JSON))
+    preserve: list = Field(default_factory=list, sa_column=Column(JSON))

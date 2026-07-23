@@ -5,21 +5,23 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.api.deps import (
     get_asset_service,
     get_effect_repository,
+    get_optimizer,
     get_reproducer,
     get_storage,
     get_template_parser,
 )
 from app.db import get_session
-from app.entities import ApplyJob
+from app.entities import ApplyJob, Score
 from app.models import Recipe, RecipeParam
 from app.services.assets import AssetService
 from app.services.effects import EffectRepository
 from app.services.jobs import build_and_run
+from app.services.optimizer import Optimizer
 from app.services.reproducer import Reproducer
 from app.services.template_parser import TemplateParser
 from app.storage import LocalStorage
@@ -34,6 +36,39 @@ class EffectOut(Recipe):
 class EffectPatch(BaseModel):
     params: list[RecipeParam] | None = None
     preserve: list[str] | None = None
+
+
+class ProposedRecipe(BaseModel):
+    name: str = ""
+    type: str = ""
+    description: str = ""
+    key_attributes: list[str] = []
+    prompt_text: str = ""
+    params: list[RecipeParam] = []
+    preserve: list[str] = []
+
+
+class OptimizeIn(BaseModel):
+    goal: str = ""
+
+
+class RollbackIn(BaseModel):
+    version: int
+
+
+def _score_summary(session: Session, effect_id: str) -> str:
+    job_ids = session.exec(
+        select(ApplyJob.id).where(ApplyJob.effect_id == effect_id)
+    ).all()
+    if not job_ids:
+        return ""
+    scores = session.exec(select(Score).where(Score.job_id.in_(job_ids))).all()
+    if not scores:
+        return ""
+    avg = sum(s.total for s in scores) / len(scores)
+    comments = [s.comment for s in scores if s.comment][:5]
+    tail = ("；点评：" + " / ".join(comments)) if comments else ""
+    return f"平均总分 {avg:.0f}/100（共 {len(scores)} 次评分）{tail}"
 
 
 @router.post("/parse", response_model=EffectOut)
@@ -121,3 +156,75 @@ def apply_effect(
 
     background_tasks.add_task(build_and_run, job_id, storage, reproducer)
     return {"job_id": job_id}
+
+
+@router.post("/{effect_id}/optimize", response_model=ProposedRecipe)
+def optimize_effect(
+    effect_id: str,
+    body: OptimizeIn,
+    session: Session = Depends(get_session),
+    effects: EffectRepository = Depends(get_effect_repository),
+    optimizer: Optimizer = Depends(get_optimizer),
+) -> ProposedRecipe:
+    """依据累计评分 + 用户诉求，产出一份改进版配方候选（不落库，供人工确认）。"""
+    try:
+        current = effects.get(effect_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="effect not found")
+
+    data = optimizer.propose(current, body.goal, _score_summary(session, effect_id))
+    return ProposedRecipe(
+        name=data.get("name", ""),
+        type=data.get("type", ""),
+        description=data.get("description", ""),
+        key_attributes=data.get("key_attributes", []),
+        prompt_text=data.get("prompt_text", ""),
+        params=data.get("params", []),
+        preserve=data.get("preserve", []),
+    )
+
+
+@router.post("/{effect_id}/adopt", response_model=EffectOut)
+def adopt_effect(
+    effect_id: str,
+    proposed: ProposedRecipe,
+    effects: EffectRepository = Depends(get_effect_repository),
+) -> EffectOut:
+    """采纳改进配方：作为新版本更新当前配方并留存快照。"""
+    try:
+        current = effects.get(effect_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="effect not found")
+
+    recipe = Recipe(
+        style_id=current.style_id,
+        version=current.version,
+        **proposed.model_dump(),
+    )
+    updated = effects.adopt(effect_id, recipe)
+    return EffectOut(id=effect_id, **updated.model_dump())
+
+
+@router.get("/{effect_id}/versions")
+def list_versions(
+    effect_id: str,
+    effects: EffectRepository = Depends(get_effect_repository),
+) -> dict:
+    try:
+        effects.get(effect_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="effect not found")
+    return {"versions": effects.versions(effect_id)}
+
+
+@router.post("/{effect_id}/rollback", response_model=EffectOut)
+def rollback_effect(
+    effect_id: str,
+    body: RollbackIn,
+    effects: EffectRepository = Depends(get_effect_repository),
+) -> EffectOut:
+    try:
+        updated = effects.rollback(effect_id, body.version)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="effect or version not found")
+    return EffectOut(id=effect_id, **updated.model_dump())

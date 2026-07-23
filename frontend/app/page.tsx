@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { ApplyPanel } from "@/components/ApplyPanel";
+import { OptimizePanel } from "@/components/OptimizePanel";
 import { ParamControls } from "@/components/ParamControls";
 import { PreserveToggles } from "@/components/PreserveToggles";
+import { VersionList } from "@/components/VersionList";
 import { ProgressBar } from "@/components/ProgressBar";
 import { RecipeCard } from "@/components/RecipeCard";
 import { ReferenceUploader } from "@/components/ReferenceUploader";
@@ -63,6 +65,15 @@ export default function Home() {
     setJobId(pickedJobId);
   };
 
+  // 采纳改进配方 / 回滚版本后，换用新配方并重置控件（保留已有结果）
+  const swapRecipe = (r: Recipe) => {
+    const v: Record<string, unknown> = {};
+    r.params.forEach((p) => (v[p.name] = p.default));
+    setValues(v);
+    setPreserveOn(new Set(r.preserve));
+    setRecipe(r);
+  };
+
   const togglePreserve = (item: string) =>
     setPreserveOn((prev) => {
       const next = new Set(prev);
@@ -119,6 +130,15 @@ export default function Home() {
               <div className="mono-label mb-5">保留原图属性</div>
               <PreserveToggles preserve={recipe.preserve} enabled={preserveOn} onToggle={togglePreserve} />
             </div>
+          </div>
+
+          <div className="mt-6 space-y-6">
+            <OptimizePanel recipe={recipe} onAdopted={swapRecipe} />
+            <VersionList
+              effectId={recipe.id}
+              refreshKey={recipe.version ?? 0}
+              onRolledBack={swapRecipe}
+            />
           </div>
         </section>
       )}
