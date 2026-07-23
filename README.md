@@ -14,6 +14,22 @@
 
 ---
 
+## 玩法示例
+
+平台要复刻的，正是这类在社交平台上流行的图像玩法——用户只需丢进几张同风格参考图，平台即自动反解成配方、套到自己的照片上：
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/media/01-collage.JPG" width="240"><br><sub><b>抠像手写拼贴</b> · <i>evening walks</i></sub></td>
+<td align="center" width="33%"><img src="docs/media/03-bobblehead.jpg" width="240"><br><sub><b>大头贴</b> · 夸张头身比</sub></td>
+<td align="center" width="33%"><img src="docs/media/02-minecraft.jpg" width="240"><br><sub><b>游戏世界融合</b> · Minecraft</sub></td>
+</tr>
+</table>
+
+<sub>示例图为对应 Instagram 创作者作品，仅作玩法风格示意，版权归原作者所有 · credits: ig&nbsp;@safpovs / ahad&nbsp;rufaidah / muse&nbsp;rithika 等</sub>
+
+---
+
 ## 功能一览
 
 | # | 功能 | 说明 | 状态 |
