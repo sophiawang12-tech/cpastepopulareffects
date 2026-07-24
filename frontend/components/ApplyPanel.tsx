@@ -54,7 +54,7 @@ export function ApplyPanel({ recipeId, overrides, preserve, onJob }: Props) {
           <div className="px-6 py-14 text-left">
             <div className="display text-3xl text-[var(--color-paper)]">放入你自己的照片</div>
             <p className="mono-label mt-3 normal-case tracking-normal text-[0.8rem]">
-              点此选择一张图 · 暗房会把配方套上去
+              点此选择一张图 · 暗房会把效果预设套上去
             </p>
           </div>
         )}

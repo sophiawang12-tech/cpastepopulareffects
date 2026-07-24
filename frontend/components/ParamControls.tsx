@@ -102,7 +102,7 @@ function Control({
 
 export function ParamControls({ params, values, onChange }: Props) {
   if (!params.length) {
-    return <p className="mono-label">此配方没有可调参数</p>;
+    return <p className="mono-label">此效果预设没有可调参数</p>;
   }
   return (
     <div className="space-y-6">

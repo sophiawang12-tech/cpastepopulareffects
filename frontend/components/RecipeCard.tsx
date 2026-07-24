@@ -7,11 +7,11 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
     <div className="rise card p-7 sm:p-9">
       <div className="flex items-center gap-3">
         <span className="safelight-dot" />
-        <span className="mono-label">配方已显影 · Recipe developed</span>
+        <span className="mono-label">效果预设已显影 · Recipe developed</span>
       </div>
 
       <h2 className="display mt-4 text-5xl sm:text-6xl">
-        {recipe.name || "未命名配方"}
+        {recipe.name || "未命名效果预设"}
       </h2>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -1,4 +1,4 @@
-"""配方（Effect）接口：解析存档、查看/改参数、发起复刻。"""
+"""效果预设（Effect）接口：解析存档、查看/改参数、发起复刻。"""
 
 import json
 import uuid
@@ -166,7 +166,7 @@ def optimize_effect(
     effects: EffectRepository = Depends(get_effect_repository),
     optimizer: Optimizer = Depends(get_optimizer),
 ) -> ProposedRecipe:
-    """依据累计评分 + 用户诉求，产出一份改进版配方候选（不落库，供人工确认）。"""
+    """依据累计评分 + 用户诉求，产出一份改进版效果预设候选（不落库，供人工确认）。"""
     try:
         current = effects.get(effect_id)
     except KeyError:
@@ -190,7 +190,7 @@ def adopt_effect(
     proposed: ProposedRecipe,
     effects: EffectRepository = Depends(get_effect_repository),
 ) -> EffectOut:
-    """采纳改进配方：作为新版本更新当前配方并留存快照。"""
+    """采纳改进效果预设：作为新版本更新当前效果预设并留存快照。"""
     try:
         current = effects.get(effect_id)
     except KeyError:

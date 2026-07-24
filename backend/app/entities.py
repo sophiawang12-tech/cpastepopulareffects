@@ -47,7 +47,7 @@ class Score(SQLModel, table=True):
 
 
 class EffectVersion(SQLModel, table=True):
-    """配方版本的不可变快照。Effect 表是「当前指针」，此表是历史。"""
+    """效果预设版本的不可变快照。Effect 表是「当前指针」，此表是历史。"""
 
     id: str = Field(primary_key=True)
     effect_id: str

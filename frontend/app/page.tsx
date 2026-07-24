@@ -65,7 +65,7 @@ export default function Home() {
     setJobId(pickedJobId);
   };
 
-  // 采纳改进配方 / 回滚版本后，换用新配方并重置控件（保留已有结果）
+  // 采纳改进效果预设 / 回滚版本后，换用新效果预设并重置控件（保留已有结果）
   const swapRecipe = (r: Recipe) => {
     const v: Record<string, unknown> = {};
     r.params.forEach((p) => (v[p.name] = p.default));
@@ -102,19 +102,19 @@ export default function Home() {
           冲洗成你的。
         </h1>
         <p className="mt-6 max-w-xl font-mono text-[0.86rem] leading-relaxed text-[var(--color-paper)]/70">
-          丢进一组你想复刻的 ins 参考图 → 暗房反解成一份带可调旋钮的配方 →
+          丢进一组你想复刻的 ins 参考图 → 暗房反解成一份带可调旋钮的效果预设 →
           套到你自己的照片上，一键显影。
         </p>
       </section>
 
       <section className="pb-16">
-        <SectionHead index="01" title="上传参考图，反解配方" en="Reference → Recipe" />
+        <SectionHead index="01" title="上传参考图，反解效果预设" en="Reference → Recipe" />
         <ReferenceUploader onParsed={onParsed} />
       </section>
 
       {recipe && (
         <section className="pb-16">
-          <SectionHead index="02" title="看配方 · 调旋钮" en="Recipe & knobs" />
+          <SectionHead index="02" title="看效果预设 · 调旋钮" en="Recipe & knobs" />
           <RecipeCard recipe={recipe} />
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">

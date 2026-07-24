@@ -1,4 +1,4 @@
-"""配方仓储：Recipe（pydantic，接口/领域用） ↔ Effect（SQLModel，持久化）互转与存取。
+"""效果预设仓储：Recipe（pydantic，接口/领域用） ↔ Effect（SQLModel，持久化）互转与存取。
 
 Effect 表 = 当前指针；EffectVersion 表 = 不可变版本快照（功能6：优化闭环/回滚）。
 """
@@ -87,7 +87,7 @@ class EffectRepository:
         return _to_recipe(effect)
 
     def adopt(self, effect_id: str, recipe: Recipe) -> Recipe:
-        """采纳一份改进配方：作为新版本更新当前指针并留存快照。"""
+        """采纳一份改进效果预设：作为新版本更新当前指针并留存快照。"""
         effect = self._session.get(Effect, effect_id)
         if effect is None:
             raise KeyError(effect_id)

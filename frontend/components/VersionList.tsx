@@ -39,7 +39,7 @@ export function VersionList({ effectId, refreshKey, onRolledBack }: Props) {
 
   return (
     <div className="rise card p-6">
-      <div className="mono-label mb-4">配方版本 · {versions.length} 版</div>
+      <div className="mono-label mb-4">效果预设版本 · {versions.length} 版</div>
       <ol className="space-y-2">
         {versions.map((v) => (
           <li

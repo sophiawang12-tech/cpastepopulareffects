@@ -16,7 +16,7 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "DARKROOM · 效果复刻暗房",
-  description: "反解 ins 玩法为可调配方，一键复刻到你的照片。",
+  description: "反解 ins 玩法为可调效果预设，一键复刻到你的照片。",
 };
 
 export default function RootLayout({

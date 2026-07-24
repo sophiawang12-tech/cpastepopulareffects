@@ -8,7 +8,7 @@ interface Props {
 
 export function PreserveToggles({ preserve, enabled, onToggle }: Props) {
   if (!preserve.length) {
-    return <p className="mono-label">此配方未标注需保留的属性</p>;
+    return <p className="mono-label">此效果预设未标注需保留的属性</p>;
   }
   return (
     <div className="flex flex-wrap gap-2">

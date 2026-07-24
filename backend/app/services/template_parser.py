@@ -12,7 +12,7 @@ UNDERSTAND_PROMPT = (
 )
 
 DISTILL_PROMPT = (
-    "Turn the following style analysis into a reusable recipe (配方). Respond "
+    "Turn the following style analysis into a reusable recipe (效果预设). Respond "
     "with ONLY a JSON object of the exact shape: "
     '{"name": str, "type": str, "description": str, "key_attributes": [str], '
     '"prompt_text": str, "params": [{"name","type","default","description",'

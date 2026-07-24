@@ -51,7 +51,7 @@ export function ReferenceUploader({ onParsed }: { onParsed: (r: Recipe) => void 
           放入一组同风格的<span className="italic text-[var(--color-safelight)]"> ins 玩法</span>
         </div>
         <p className="mono-label mt-3 normal-case tracking-normal text-[0.8rem]">
-          点此选择多张参考图 · 暗房会看懂它、反解成一份可调配方
+          点此选择多张参考图 · 暗房会看懂它、反解成一份可调效果预设
         </p>
       </button>
       <input
@@ -84,7 +84,7 @@ export function ReferenceUploader({ onParsed }: { onParsed: (r: Recipe) => void 
 
       <div className="mt-6 flex items-center gap-4">
         <button className="btn-safe" onClick={develop} disabled={!files.length || busy}>
-          {busy ? "解析中…" : "解析配方 →"}
+          {busy ? "解析中…" : "解析效果预设 →"}
         </button>
         {files.length > 0 && (
           <span className="mono-label">{files.length} 张已选</span>

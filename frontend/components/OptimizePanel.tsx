@@ -55,13 +55,13 @@ export function OptimizePanel({ recipe, onAdopted }: { recipe: Recipe; onAdopted
 
   return (
     <div className="rise card p-6">
-      <div className="mono-label mb-4">配方优化闭环 · optimize recipe</div>
+      <div className="mono-label mb-4">效果预设优化闭环 · optimize recipe</div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
           value={goal}
           disabled={busy !== null}
-          placeholder="想让配方往哪改？如「拉伸再夸张、主体更清晰」（留空=按评分做通用优化）"
+          placeholder="想让效果预设往哪改？如「拉伸再夸张、主体更清晰」（留空=按评分做通用优化）"
           onChange={(e) => setGoal(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && propose()}
         />
@@ -96,7 +96,7 @@ export function OptimizePanel({ recipe, onAdopted }: { recipe: Recipe; onAdopted
             </button>
           </div>
           <p className="mono-label mt-3 normal-case tracking-normal text-[0.64rem]">
-            采纳后配方即更新为新版本，可在下方「一键复刻」用留出图重生成对比；不满意随时回滚。
+            采纳后效果预设即更新为新版本，可在下方「一键复刻」用留出图重生成对比；不满意随时回滚。
           </p>
         </div>
       )}

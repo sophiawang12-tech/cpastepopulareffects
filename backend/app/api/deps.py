@@ -78,7 +78,7 @@ def get_scorer() -> Scorer:
 
 @lru_cache
 def get_optimizer() -> Optimizer:
-    """配方优化器（文本 LLM，走 distiller_model）。测试通过 override 注入 fake。"""
+    """效果预设优化器（文本 LLM，走 distiller_model）。测试通过 override 注入 fake。"""
     settings = get_settings()
     if not settings.gemini_api_key:
         raise RuntimeError("GEMINI_API_KEY 未设置——在 backend/.env 里填 GEMINI_API_KEY=...")
